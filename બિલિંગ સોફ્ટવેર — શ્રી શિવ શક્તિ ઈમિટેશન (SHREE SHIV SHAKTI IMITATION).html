@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>બિલિંગ સોફ્ટવેર — શ્રી શિવ શક્તિ ઈમિટેશન (SHREE SHIV SHAKTI IMITATION)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #110d0b;
+      --bg-panel: #1b1512;
+      --bg-card: #241b17;
+      --gold: #d4af37;
+      --gold-light: #f3dc8a;
+      --gold-dark: #9d7522;
+      --maroon: #4a121b;
+      --cream: #fffdf7;
+      --ink: #231915;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans Gujarati', 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(212, 175, 55, 0.14), transparent 38%),
+        radial-gradient(circle at 90% 10%, rgba(122, 24, 38, 0.22), transparent 40%),
+        var(--bg-deep);
+      color: #f6efe3;
+      min-height: 100vh;
+    }
+
+    .font-royal { font-family: 'Cinzel', 'Noto Sans Gujarati', serif; }
+
+    .gold-border {
+      border: 1px solid rgba(212, 175, 55, 0.35);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #f0d77b 0%, #d4af37 45%, #a87e22 100%);
+      color: #16110e;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .gold-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.35);
+    }
+    .gold-btn:active { transform: translateY(0); }
+
+    .dark-input {
+      background: #140f0c;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      color: #faf3e6;
+      border-radius: 0.6rem;
+      padding: 0.55rem 0.75rem;
+      width: 100%;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dark-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+    }
+    .dark-input::placeholder { color: #8c7b6b; }
+
+    .tab-card {
+      background: rgba(36, 27, 23, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .tab-card:hover {
+      border-color: rgba(212, 175, 55, 0.6);
+      transform: translateY(-1px);
+    }
+    .tab-card.active {
+      background: linear-gradient(145deg, rgba(74, 18, 27, 0.85), rgba(34, 24, 18, 0.95));
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35), 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Invoice Paper */
+    #invoice-paper {
+      background: var(--cream);
+      color: var(--ink);
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+      font-family: 'Noto Sans Gujarati', 'Inter', sans-serif;
+    }
+
+    .invoice-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .invoice-table th {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 7px;
+      text-align: left;
+      border-bottom: 2px solid #d4af37;
+    }
+    .invoice-table td {
+      font-size: 0.82rem;
+      padding: 8px 7px;
+      border-bottom: 1px solid #e6dcc8;
+      vertical-align: top;
+    }
+    .invoice-table th.num, .invoice-table td.num { text-align: right; white-space: nowrap; }
+    .invoice-table th.ctr, .invoice-table td.ctr { text-align: center; }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      background: rgba(8, 6, 5, 0.78);
+      backdrop-filter: blur(4px);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      z-index: 100;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Print */
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      header, #controls-column, #history-section, #bill-type-bar, .no-print, #toast, #options-modal, #business-modal { display: none !important; }
+      #preview-column { width: 100% !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      #invoice-paper { box-shadow: none !important; border-radius: 0 !important; max-width: 100% !important; }
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #140f0c; }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.4); border-radius: 99px; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 border-b border-[#d4af37]/30 bg-[#140f0c]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-full gold-border bg-gradient-to-br from-[#4a121b] to-[#1b1410] flex items-center justify-center shrink-0 shadow-inner">
+          <span id="hdr-monogram" class="font-royal text-sm font-extrabold tracking-wider text-[#f3dc8a]">SSS</span>
+        </div>
+        <div class="min-w-0">
+          <h1 id="hdr-shop-gu" class="text-base sm:text-lg font-bold text-[#f3dc8a] truncate leading-tight">શ્રી શિવ શક્તિ ઈમિટેશન</h1>
+          <p id="hdr-shop-en" class="font-royal text-[10px] sm:text-xs tracking-[0.14em] text-[#d4c2a3] truncate">SHREE SHIV SHAKTI IMITATION · BILLING</p>
+        </div>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-2">
+        <button id="btn-open-history" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-[#241b17] text-[#f3e5c7] gold-border hover:bg-[#32241d] transition flex items-center gap-1.5">
+          <span>📋</span> <span>સેવ બિલ (<span id="history-count">0</span>)</span>
+        </button>
+        <button id="btn-open-options" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-[#241b17] text-[#f3dc8a] gold-border hover:bg-[#32241d] transition flex items-center gap-1.5">
+          <span>⚙️</span> <span>ઓપ્શન કસ્ટમાઇઝ</span>
+        </button>
+        <button id="btn-open-business" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-[#241b17] text-[#f3e5c7] gold-border hover:bg-[#32241d] transition flex items-center gap-1.5">
+          <span>🏪</span> <span>દુકાનની વિગત</span>
+        </button>
+        <a href="https://daxchauhan200-dot.github.io/SHREE-SHIV-SHAKTI-JEWELLERY/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold gold-btn flex items-center gap-1">
+          <span>←</span> <span>મુખ્ય વેબસાઇટ</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-4 py-5 space-y-5">
+
+    <!-- BILL TYPE SELECTOR BAR -->
+    <section id="bill-type-bar" class="bg-[#1b1512]/90 gold-border rounded-2xl p-4 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-[#f3dc8a]">બિલનો પ્રકાર પસંદ કરો (અલગ-અલગ ફોર્મ ફોર્મેટ)</h2>
+          <p class="text-xs text-[#b9a892]">દરેક બિલ માટે અલગ ફોર્મ, અલગ હિસાબ (નંગ / ગ્રામ) અને અલગ JPG બિલ ડિઝાઇન મળશે.</p>
+        </div>
+        <button id="btn-quick-add-type" class="text-xs px-3 py-1.5 rounded-lg border border-dashed border-[#d4af37]/60 text-[#f3dc8a] hover:bg-[#d4af37]/10 transition">
+          + નવો બિલ ઓપ્શન ઉમેરો
+        </button>
+      </div>
+      <div id="bill-types-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- MAIN TWO-COLUMN WORKSPACE -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT: DYNAMIC FORM COLUMN -->
+      <section id="controls-column" class="xl:col-span-6 space-y-4">
+        <div class="bg-[#1b1512]/95 gold-border rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#d4af37]/20">
+            <div class="flex items-center gap-2.5">
+              <span id="form-type-icon" class="text-2xl">💠</span>
+              <div>
+                <h2 id="form-type-title" class="text-base sm:text-lg font-bold text-[#f3dc8a]">સિલિકોન ડાઈ બિલ</h2>
+                <p id="form-type-subtitle" class="text-xs text-[#c7b398]">ભાવ: નંગ પ્રમાણે (Per Piece)</p>
+              </div>
+            </div>
+            <button id="btn-new-bill" class="text-xs px-3 py-1.5 rounded-lg bg-[#2b201b] gold-border text-[#f3e5c7] hover:bg-[#3a2a22] transition">
+              + નવું બિલ
+            </button>
+          </div>
+
+          <!-- Bill Meta & Customer Info -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-[#d6c2a2] mb-1">બિલ નંબર</label>
+              <input id="inp-bill-no" type="text" class="dark-input" placeholder="SSS-2026-001" />
+            </div>
+            <div>
+              <label class="block text-xs text-[#d6c2a2] mb-1">તારીખ</label>
+              <input id="inp-bill-date" type="date" class="dark-input" />
+            </div>
+            <div>
+              <label class="block text-xs text-[#d6c2a2] mb-1">ગ્રાહકનું નામ *</label>
+              <input id="inp-cust-name" type="text" class="dark-input" placeholder="ઉદા. રાજેશભાઈ પટેલ" />
+            </div>
+            <div>
+              <label class="block text-xs text-[#d6c2a2] mb-1">મોબાઇલ નંબર</label>
+              <input id="inp-cust-phone" type="tel" class="dark-input" placeholder="ઉદા. 98250 12345" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-[#d6c2a2] mb-1">ગામ / સરનામું / ખાસ નોંધ</label>
+              <input id="inp-cust-city" type="text" class="dark-input" placeholder="ઉદા. વરાછા, સુરત / ખાસ ડિલિવરી નોંધ" />
+            </div>
+          </div>
+
+          <!-- DYNAMIC ITEMS SECTION (Distinct Form per Bill Type) -->
+          <div class="pt-2 border-t border-[#d4af37]/20">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 id="items-section-heading" class="text-sm font-bold text-[#f3dc8a]">આઈટમની વિગત</h3>
+              <button id="btn-add-row" class="text-xs px-3 py-1.5 rounded-lg gold-btn">
+                + નવી આઈટમ ઉમેરો
+              </button>
+            </div>
+            <div id="dynamic-items-container" class="space-y-3">
+              <!-- Rendered dynamically per bill type -->
+            </div>
+          </div>
+
+          <!-- TOTALS / ADJUSTMENTS -->
+          <div class="pt-3 border-t border-[#d4af37]/20 space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-xs text-[#d6c2a2] mb-1">ડિસ્કાઉન્ટ (₹)</label>
+                <input id="inp-discount" type="number" min="0" step="any" class="dark-input" value="0" />
+              </div>
+              <div>
+                <label class="block text-xs text-[#d6c2a2] mb-1">GST (%)</label>
+                <input id="inp-gst" type="number" min="0" max="100" step="any" class="dark-input" value="0" />
+              </div>
+              <div>
+                <label class="block text-xs text-[#d6c2a2] mb-1">જમા રકમ (₹)</label>
+                <input id="inp-paid" type="number" min="0" step="any" class="dark-input" value="0" />
+              </div>
+              <div>
+                <label class="block text-xs text-[#d6c2a2] mb-1">પેમેન્ટ પ્રકાર</label>
+                <select id="inp-pay-mode" class="dark-input">
+                  <option value="રોકડ (Cash)">રોકડ (Cash)</option>
+                  <option value="UPI / GPay">UPI / GPay</option>
+                  <option value="બેંક ટ્રાન્સફર">બેંક ટ્રાન્સફર</option>
+                  <option value="બાકી (Credit)">બાકી (Credit)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-[#d6c2a2] mb-1">બિલમાં નીચે લખવાની નોંધ (Optional)</label>
+              <input id="inp-note" type="text" class="dark-input" placeholder="ઉદા. માલ તપાસીને લેવો / આભાર..." />
+            </div>
+
+            <!-- Live Summary Strip -->
+            <div class="grid grid-cols-3 gap-2 rounded-xl bg-[#140f0c] gold-border p-3 text-center">
+              <div>
+                <div class="text-[11px] text-[#b9a892]">પેટા કુલ</div>
+                <div id="sum-subtotal" class="text-sm sm:text-base font-bold text-[#f3e5c7]">₹0.00</div>
+              </div>
+              <div class="border-x border-[#d4af37]/25">
+                <div class="text-[11px] text-[#d4af37]">કુલ બિલ રકમ</div>
+                <div id="sum-grand" class="text-base sm:text-lg font-extrabold text-[#f3dc8a]">₹0.00</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-[#e09a9a]">બાકી રકમ</div>
+                <div id="sum-balance" class="text-sm sm:text-base font-bold text-[#ffcfcf]">₹0.00</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRIMARY ACTION BUTTONS -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+            <button id="btn-download-jpg" class="sm:col-span-2 py-3 px-4 rounded-xl gold-btn text-sm sm:text-base flex items-center justify-center gap-2">
+              <span>📸</span> <span>JPG ફોટામાં બિલ ડાઉનલોડ કરો</span>
+            </button>
+            <button id="btn-save-bill" class="py-3 px-4 rounded-xl bg-[#2a1f19] text-[#f3dc8a] gold-border font-semibold text-sm hover:bg-[#382921] transition flex items-center justify-center gap-1.5">
+              <span>💾</span> <span>બિલ સેવ કરો</span>
+            </button>
+            <button id="btn-whatsapp" class="py-2.5 px-3 rounded-xl bg-[#165b33] text-white font-semibold text-xs sm:text-sm hover:bg-[#1c7240] transition flex items-center justify-center gap-1.5">
+              <span>💬</span> <span>WhatsApp મોકલો</span>
+            </button>
+            <button id="btn-print" class="py-2.5 px-3 rounded-xl bg-[#241b17] text-[#f3e5c7] gold-border font-semibold text-xs sm:text-sm hover:bg-[#34261f] transition flex items-center justify-center gap-1.5">
+              <span>🖨️</span> <span>PDF / પ્રિન્ટ</span>
+            </button>
+            <button id="btn-copy-summary" class="py-2.5 px-3 rounded-xl bg-[#241b17] text-[#f3e5c7] gold-border font-semibold text-xs sm:text-sm hover:bg-[#34261f] transition flex items-center justify-center gap-1.5">
+              <span>📄</span> <span>ટેક્સ્ટ કોપી</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: LIVE JPG BILL PREVIEW -->
+      <section id="preview-column" class="xl:col-span-6 space-y-3">
+        <div class="no-print flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#d4af37]"></span>
+            <h2 class="text-sm font-bold text-[#f3dc8a]">લાઈવ બિલ પ્રિવ્યૂ (આવો જ JPG ફોટો બનશે)</h2>
+          </div>
+          <span id="preview-badge-hint" class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#241b17] gold-border text-[#e8d39f]">HD JPG Ready</span>
+        </div>
+
+        <!-- CAPTURED INVOICE PAPER -->
+        <div id="invoice-paper" class="border-2 border-[#d4af37]">
+          <!-- Dynamic Header Band -->
+          <div id="inv-header" class="p-5 text-[#fdf7e7] relative" style="background: linear-gradient(135deg, #1b1310 0%, #3d121a 60%, #1d1511 100%); border-bottom: 4px solid #d4af37;">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-14 h-14 rounded-full border-2 border-[#d4af37] bg-[#140e0b]/90 flex flex-col items-center justify-center shrink-0">
+                  <span id="inv-monogram" class="font-royal text-base font-extrabold text-[#f3dc8a] leading-none">SSS</span>
+                </div>
+                <div class="min-w-0">
+                  <div id="inv-shop-gu" class="text-xl sm:text-2xl font-extrabold text-[#f5df90] leading-tight">શ્રી શિવ શક્તિ ઈમિટેશન</div>
+                  <div id="inv-shop-en" class="font-royal text-[11px] tracking-[0.16em] text-[#e7d7b7] mt-0.5">SHREE SHIV SHAKTI IMITATION</div>
+                  <div id="inv-owners" class="text-[11px] text-[#d9c7a8] mt-1">દક્ષ ચૌહાણ · પરાગ પી ચૌહાણ</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div id="inv-type-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold border border-[#f3dc8a] text-[#1a120f] bg-[#f0d77b]">
+                  સિલિકોન ડાઈ બિલ
+                </div>
+                <div id="inv-rate-mode" class="text-[11px] text-[#f3dc8a] mt-1.5 font-semibold">નંગ પ્રમાણે ભાવ</div>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-[#d4af37]/30 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] text-[#efe2c8]">
+              <span id="inv-address">📍 હાઉસ નં. 6/2439, ખાનસાહેબના ડેલાની અંદર, ચામુંડા માતાજીના મંદિરની બાજુની ગલી, લાલ દરવાજા, મહિધરપુરા, સુરત - 395003.</span>
+              <span class="font-semibold text-[#f3dc8a] whitespace-nowrap">📞 <span id="inv-phone">89803 70599</span></span>
+            </div>
+          </div>
+
+          <!-- Customer & Bill Meta Bar -->
+          <div class="px-5 py-3.5 bg-[#f7f1e3] border-b border-[#e0d2b6] flex flex-wrap justify-between gap-3 text-xs">
+            <div class="space-y-0.5 min-w-[200px]">
+              <div class="text-[10px] uppercase tracking-wider text-[#7a6345] font-bold">ગ્રાહકની વિગત (Bill To)</div>
+              <div id="inv-cust-name" class="text-sm sm:text-base font-extrabold text-[#231915]">ગ્રાહકનું નામ</div>
+              <div id="inv-cust-phone" class="text-[#4c3b2c]"></div>
+              <div id="inv-cust-city" class="text-[#5c4836]"></div>
+            </div>
+            <div class="text-left sm:text-right space-y-0.5">
+              <div><span class="text-[#7a6345] font-semibold">બિલ નં.:</span> <span id="inv-bill-no" class="font-bold text-[#231915]">SSS-2026-001</span></div>
+              <div><span class="text-[#7a6345] font-semibold">તારીખ:</span> <span id="inv-bill-date" class="font-bold text-[#231915]">--/--/----</span></div>
+              <div><span class="text-[#7a6345] font-semibold">પેમેન્ટ:</span> <span id="inv-pay-mode" class="font-semibold text-[#4a121b]">રોકડ (Cash)</span></div>
+            </div>
+          </div>
+
+          <!-- Dynamic Invoice Items Table -->
+          <div class="px-4 sm:px-5 py-4 bg-[#fffdf7] overflow-x-auto">
+            <table class="invoice-table">
+              <thead id="inv-table-head"></thead>
+              <tbody id="inv-table-body"></tbody>
+            </table>
+          </div>
+
+          <!-- Summary & Footer -->
+          <div class="px-5 py-4 bg-[#f9f4e8] border-t border-[#e0d2b6] flex flex-col sm:flex-row justify-between gap-4">
+            <div class="flex-1 text-xs space-y-1.5">
+              <div id="inv-unit-totals" class="inline-flex flex-wrap gap-2 text-[11px] font-semibold text-[#4a121b] bg-[#efe5ce] px-2.5 py-1 rounded-md border border-[#d9c496]"></div>
+              <div id="inv-note-box" class="text-[#594432] pt-1"></div>
+              <div class="text-[10.5px] text-[#78634d] pt-1" id="inv-terms">
+                નિયમ: માલ તપાસીને લેવો. ગુણવત્તાયુક્ત કામગીરી એ અમારી ઓળખ છે.
+              </div>
+            </div>
+
+            <div class="w-full sm:w-64 space-y-1.5 text-xs">
+              <div class="flex justify-between text-[#4c3b2c]">
+                <span>પેટા કુલ (Sub Total):</span>
+                <span id="inv-subtotal" class="font-semibold">₹0.00</span>
+              </div>
+              <div id="inv-discount-row" class="flex justify-between text-[#8b2635] hidden">
+                <span>ડિસ્કાઉન્ટ (-):</span>
+                <span id="inv-discount" class="font-semibold">-₹0.00</span>
+              </div>
+              <div id="inv-gst-row" class="flex justify-between text-[#4c3b2c] hidden">
+                <span id="inv-gst-label">GST (0%):</span>
+                <span id="inv-gst" class="font-semibold">₹0.00</span>
+              </div>
+              <div class="flex justify-between items-center py-2 px-2.5 rounded-lg text-sm font-extrabold border border-[#d4af37]" style="background:#231915; color:#f3dc8a;">
+                <span>કુલ રકમ:</span>
+                <span id="inv-grand">₹0.00</span>
+              </div>
+              <div class="flex justify-between text-[#1f5c35] font-semibold px-1">
+                <span>જમા રકમ:</span>
+                <span id="inv-paid">₹0.00</span>
+              </div>
+              <div class="flex justify-between text-[#8b1e24] font-extrabold text-sm border-t border-[#d4c2a3] pt-1.5 px-1">
+                <span>બાકી રકમ:</span>
+                <span id="inv-balance">₹0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Signature Strip -->
+          <div class="px-5 py-3.5 bg-[#fffdf7] border-t border-[#e8dec8] flex items-end justify-between text-[11px] text-[#5e4a38]">
+            <div>
+              <div class="font-semibold text-[#3a261c]" id="inv-email-line">✉️ pc99113@gmail.com</div>
+              <div class="text-[10px] text-[#8a7256]">આભાર — ફરી પધારજો!</div>
+            </div>
+            <div class="text-right">
+              <div class="w-36 border-b border-[#8a7256] mb-1 ml-auto"></div>
+              <div id="inv-sign-name" class="font-bold text-[#231915]">શ્રી શિવ શક્તિ ઈમિટેશન</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL: CUSTOMIZE BILL OPTIONS -->
+  <div id="options-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-[#1b1512] gold-border rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-[#d4af37]/25 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-[#f3dc8a]">બિલ ઓપ્શન કસ્ટમાઇઝ કરો</h3>
+          <p class="text-xs text-[#b9a892]">હાલના 4 બિલ ઓપ્શનના નામ/યુનિટ/કલર બદલો અથવા નવો ઓપ્શન ઉમેરો.</p>
+        </div>
+        <button data-close="options-modal" class="w-8 h-8 rounded-full bg-[#2a1f19] text-[#f3e5c7] hover:bg-[#3e2c23]">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4">
+        <div id="options-editor-list" class="space-y-3"></div>
+        <div class="pt-3 border-t border-[#d4af37]/25">
+          <h4 class="text-sm font-bold text-[#f3dc8a] mb-2.5">+ નવો કસ્ટમ બિલ ઓપ્શન ઉમેરો</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="new-opt-name" type="text" class="dark-input" placeholder="ઓપ્શનનું નામ (ઉદા. વેક્સ બિલ)" />
+            <input id="new-opt-icon" type="text" class="dark-input" placeholder="ઇમોજી આઇકન (ઉદા. 🕯️)" value="🧾" />
+            <select id="new-opt-mode" class="dark-input">
+              <option value="silicon">નંગ પ્રમાણે (ફોર્મ: સિલિકોન ડાઈ સ્ટાઇલ)</option>
+              <option value="casting">ગ્રામ પ્રમાણે (ફોર્મ: રબર ડાઈ / કાસ્ટિંગ સ્ટાઇલ)</option>
+              <option value="finishing">મિશ્ર યુનિટ (ફોર્મ: ફુલ ફિનિશિંગ સ્ટાઇલ)</option>
+              <option value="murti">મૂર્તિ સ્ટાઇલ (સાઈઝ + મેટલ + વજન/નંગ)</option>
+            </select>
+            <input id="new-opt-color" type="color" class="dark-input h-10 p-1 cursor-pointer" value="#6b1f2e" />
+          </div>
+          <button id="btn-create-option" class="mt-3 px-4 py-2 rounded-xl gold-btn text-sm">+ આ ઓપ્શન ઉમેરો</button>
+        </div>
+      </div>
+      <div class="p-3 border-t border-[#d4af37]/25 flex justify-between gap-2 bg-[#140f0c]">
+        <button id="btn-reset-options" class="text-xs px-3 py-2 rounded-lg bg-[#2a1f19] text-[#ffbaba] border border-[#8b2635]/50 hover:bg-[#3d1c22]">ડિફોલ્ટ 4 ઓપ્શન રીસેટ કરો</button>
+        <button data-close="options-modal" class="text-sm px-4 py-2 rounded-lg gold-btn">બંધ કરો</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BUSINESS DETAILS -->
+  <div id="business-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-[#1b1512] gold-border rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-[#d4af37]/25 flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-bold text-[#f3dc8a]">દુકાનની વિગત (બિલ હેડર)</h3>
+        <button data-close="business-modal" class="w-8 h-8 rounded-full bg-[#2a1f19] text-[#f3e5c7]">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3">
+        <div>
+          <label class="block text-xs text-[#d6c2a2] mb-1">દુકાનનું નામ (ગુજરાતી)</label>
+          <input id="biz-name-gu" type="text" class="dark-input" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#d6c2a2] mb-1">Shop Name (English)</label>
+          <input id="biz-name-en" type="text" class="dark-input" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-[#d6c2a2] mb-1">લોગો અક્ષર (Monogram)</label>
+            <input id="biz-monogram" type="text" maxlength="4" class="dark-input" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#d6c2a2] mb-1">મોબાઇલ નંબર</label>
+            <input id="biz-phone" type="text" class="dark-input" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-[#d6c2a2] mb-1">માલિક / સંપર્ક નામ</label>
+          <input id="biz-owners" type="text" class="dark-input" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#d6c2a2] mb-1">ઈમેલ</label>
+          <input id="biz-email" type="text" class="dark-input" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#d6c2a2] mb-1">સરનામું</label>
+          <textarea id="biz-address" rows="2" class="dark-input"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs text-[#d6c2a2] mb-1">બિલ નીચેનો નિયમ / શરત</label>
+          <input id="biz-terms" type="text" class="dark-input" />
+        </div>
+      </div>
+      <div class="p-3 border-t border-[#d4af37]/25 flex justify-end gap-2 bg-[#140f0c]">
+        <button data-close="business-modal" class="px-3 py-2 rounded-lg bg-[#2a1f19] text-[#f3e5c7] text-sm">રદ કરો</button>
+        <button id="btn-save-business" class="px-5 py-2 rounded-lg gold-btn text-sm">સેવ કરો</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SAVED BILLS HISTORY -->
+  <div id="history-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-[#1b1512] gold-border rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-[#d4af37]/25 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-[#f3dc8a]">સેવ કરેલા બિલની યાદી</h3>
+          <p class="text-xs text-[#b9a892]">કોઈપણ જૂનું બિલ ખોલીને ફરીથી JPG ડાઉનલોડ અથવા WhatsApp કરી શકો છો.</p>
+        </div>
+        <button data-close="history-modal" class="w-8 h-8 rounded-full bg-[#2a1f19] text-[#f3e5c7]">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto">
+        <div id="history-list" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="px-4 py-2.5 rounded-xl bg-[#241b17] border border-[#d4af37] text-[#f3dc8a] text-xs sm:text-sm font-semibold shadow-2xl flex items-center gap-2">
+    <span id="toast-text">તૈયાર!</span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        biz: 'sss_billing_biz_v1',
+        types: 'sss_billing_types_v1',
+        history: 'sss_billing_history_v1',
+        counter: 'sss_billing_counter_v1'
+      };
+
+      const DEFAULT_BIZ = {
+        nameGu: 'શ્રી શિવ શક્તિ ઈમિટેશન',
+        nameEn: 'SHREE SHIV SHAKTI IMITATION',
+        monogram: 'SSS',
+        owners: 'દક્ષ ચૌહાણ · પરાગ પી ચૌહાણ',
+        phone: '89803 70599',
+        email: 'pc99113@gmail.com',
+        address: 'હાઉસ નં. 6/2439, ખાનસાહેબના ડેલાની અંદર, ચામુંડા માતાજીના મંદિરની બાજુની ગલી, લાલ દરવાજા, મહિધરપુરા, સુરત - 395003.',
+        terms: 'નિયમ: માલ તપાસીને લેવો. ગુણવત્તાયુક્ત કામગીરી એ અમારી ઓળખ છે.'
+      };
+
+      const DEFAULT_TYPES = [
+        {
+          id: 'silicon_die',
+          name: 'સિલિકોન ડાઈ બિલ',
+          subtitle: 'ભાવ: નંગ પ્રમાણે (Per Piece)',
+          badge: 'નંગ પ્રમાણે ભાવ',
+          icon: '💠',
+          schema: 'silicon',
+          accent: '#1a4c57'
+        },
+        {
+          id: 'rubber_casting',
+          name: 'રબર ડાઈ અને કાસ્ટિંગ બિલ',
+          subtitle: 'ભાવ: ગ્રામ પ્રમાણે (Per Gram)',
+          badge: 'ગ્રામ પ્રમાણે ભાવ',
+          icon: '⚖️',
+          schema: 'casting',
+          accent: '#592318'
+        },
+        {
+          id: 'full_finishing',
+          name: 'ફુલ ફિનિશિંગ બિલ',
+          subtitle: 'ફાઈનલ પીસ / ફુલ ફિનિશ',
+          badge: 'ફુલ ફિનિશિંગ',
+          icon: '✨',
+          schema: 'finishing',
+          accent: '#4a121b'
+        },
+        {
+          id: 'murti',
+          name: 'મૂર્તિ બિલ',
+          subtitle: 'સાઈઝ · મેટલ · વજન / નંગ',
+          badge: 'મૂર્તિ સ્પેશિયલ',
+          icon: '🕉️',
+          schema: 'murti',
+          accent: '#5e3a10'
+        }
+      ];
+
+      function safeRead(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function safeWrite(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      let biz = Object.assign({}, DEFAULT_BIZ, safeRead(STORAGE_KEYS.biz, {}));
+      let billTypes = safeRead(STORAGE_KEYS.types, null);
+      if (!Array.isArray(billTypes) || !billTypes.length) billTypes = JSON.parse(JSON.stringify(DEFAULT_TYPES));
+      let history = safeRead(STORAGE_KEYS.history, []);
+      if (!Array.isArray(history)) history = [];
+      let billCounter = Number(safeRead(STORAGE_KEYS.counter, 1)) || 1;
+
+      let activeTypeId = billTypes[0].id;
+      let items = [];
+
+      function getTodayISO() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function formatDisplayDate(iso) {
+        if (!iso) return '--/--/----';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function formatINR(num) {
+        const n = Number(num) || 0;
+        return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-text').textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      function getActiveType() {
+        return billTypes.find(t => t.id === activeTypeId) || billTypes[0];
+      }
+
+      function makeDefaultRow(schema) {
+        const id = 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        if (schema === 'silicon') {
+          return { id, name: '', code: '', siliconType: 'ટ્રાન્સપરન્ટ સિલિકોન', qty: 1, rate: 0 };
+        }
+        if (schema === 'casting') {
+          return { id, name: '', metal: 'સિલ્વર', weight: 0, rate: 0, extra: 0 };
+        }
+        if (schema === 'finishing') {
+          return { id, name: '', finish: 'ગોલ્ડ પ્લેટિંગ', unit: 'નંગ', qty: 1, rate: 0 };
+        }
+        return { id, name: '', size: '4 ઈંચ', metal: 'બ્રાસ', unit: 'નંગ', qty: 1, rate: 0 };
+      }
+
+      function makeSampleRow(schema) {
+        const row = makeDefaultRow(schema);
+        if (schema === 'silicon') {
+          row.name = 'રિંગ સિલિકોન ડાઈ';
+          row.code = 'D-101';
+          row.qty = 2;
+          row.rate = 350;
+        } else if (schema === 'casting') {
+          row.name = 'હરમ સેટ કાસ્ટિંગ';
+          row.metal = 'બ્રાસ';
+          row.weight = 120;
+          row.rate = 1.8;
+          row.extra = 0;
+        } else if (schema === 'finishing') {
+          row.name = 'ફાઈનલ નેકલેસ સેટ';
+          row.finish = 'એન્ટિક ગોલ્ડ';
+          row.unit = 'નંગ';
+          row.qty = 10;
+          row.rate = 250;
+        } else {
+          row.name = 'શ્રી ગણેશજી મૂર્તિ';
+          row.size = '5 ઈંચ';
+          row.metal = 'બ્રાસ';
+          row.unit = 'નંગ';
+          row.qty = 1;
+          row.rate = 1250;
+        }
+        return row;
+      }
+
+      function calcRowAmount(row, schema) {
+        if (schema === 'silicon') {
+          return (Number(row.qty) || 0) * (Number(row.rate) || 0);
+        }
+        if (schema === 'casting') {
+          return ((Number(row.weight) || 0) * (Number(row.rate) || 0)) + (Number(row.extra) || 0);
+        }
+        return (Number(row.qty) || 0) * (Number(row.rate) || 0);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function genBillNo() {
+        const yr = new Date().getFullYear();
+        return `SSS-${yr}-${String(billCounter).padStart(3, '0')}`;
+      }
+
+      function renderBusinessHeader() {
+        document.getElementById('hdr-monogram').textContent = biz.monogram || 'SSS';
+        document.getElementById('hdr-shop-gu').textContent = biz.nameGu;
+        document.getElementById('hdr-shop-en').textContent = (biz.nameEn || '') + ' · BILLING';
+
+        document.getElementById('inv-monogram').textContent = biz.monogram || 'SSS';
+        document.getElementById('inv-shop-gu').textContent = biz.nameGu;
+        document.getElementById('inv-shop-en').textContent = biz.nameEn;
+        document.getElementById('inv-owners').textContent = biz.owners;
+        document.getElementById('inv-address').textContent = '📍 ' + biz.address;
+        document.getElementById('inv-phone').textContent = biz.phone;
+        document.getElementById('inv-email-line').textContent = biz.email ? ('✉️ ' + biz.email) : '';
+        document.getElementById('inv-terms').textContent = biz.terms;
+        document.getElementById('inv-sign-name').textContent = biz.nameGu;
+        document.getElementById('history-count').textContent = history.length;
+      }
+
+      function renderBillTypes() {
+        const grid = document.getElementById('bill-types-grid');
+        grid.innerHTML = billTypes.map(t => {
+          const active = t.id === activeTypeId ? 'active' : '';
+          return `
+            <button type="button" data-type-id="${escapeHtml(t.id)}" class="tab-card ${active} rounded-xl p-3 text-left flex items-start gap-3 w-full">
+              <div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0 border border-[#d4af37]/40" style="background:${escapeHtml(t.accent || '#4a121b')}55;">
+                ${escapeHtml(t.icon || '🧾')}
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-[#f6e8c8] leading-snug truncate">${escapeHtml(t.name)}</div>
+                <div class="text-[11px] text-[#cbb696] truncate mt-0.5">${escapeHtml(t.subtitle || '')}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-type-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const newId = btn.getAttribute('data-type-id');
+            if (newId === activeTypeId) return;
+            activeTypeId = newId;
+            const t = getActiveType();
+            items = [makeSampleRow(t.schema)];
+            renderBillTypes();
+            renderDynamicForm();
+            updatePreview();
+            showToast(`"${t.name}" ફોર્મ ખુલી ગયું`);
+          });
+        });
+      }
+
+      function renderDynamicForm() {
+        const t = getActiveType();
+        document.getElementById('form-type-icon').textContent = t.icon || '🧾';
+        document.getElementById('form-type-title').textContent = t.name;
+        document.getElementById('form-type-subtitle').textContent = t.subtitle || '';
+
+        const headings = {
+          silicon: 'સિલિકોન ડાઈ આઈટમ્સ (નંગ પ્રમાણે)',
+          casting: 'રબર ડાઈ અને કાસ્ટિંગ આઈટમ્સ (ગ્રામ પ્રમાણે)',
+          finishing: 'ફુલ ફિનિશિંગ આઈટમ્સ',
+          murti: 'મૂર્તિની વિગત'
+        };
+        document.getElementById('items-section-heading').textContent = headings[t.schema] || 'આઈટમની વિગત';
+
+        const container = document.getElementById('dynamic-items-container');
+        container.innerHTML = items.map((row, idx) => {
+          const amt = calcRowAmount(row, t.schema);
+          const delBtn = items.length > 1
+            ? `<button type="button" data-del="${row.id}" class="text-xs px-2 py-1 rounded bg-[#3d1c22] text-[#ffc4c4] hover:bg-[#57242d]">હટાવો</button>`
+            : '';
+
+          if (t.schema === 'silicon') {
+            return `
+              <div class="rounded-xl bg-[#140f0c] gold-border p-3 space-y-2.5" data-row-id="${row.id}">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#d4af37]">સિલિકોન ડાઈ #${idx + 1}</span>
+                  ${delBtn}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <div class="sm:col-span-5">
+                    <label class="block text-[11px] text-[#bba78d] mb-0.5">ડાઈ / ડિઝાઇનનું નામ</label>
+                    <input type="text" data-field="name" value="${escapeHtml(row.name)}" class="dark-input" placeholder="ઉદા. રિંગ ડાઈ" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block text-[11px] text-[#bba78d] mb-0.5">ડાઈ કોડ</label>
+                    <input type="text" data-field="code" value="${escapeHtml(row.code)}" class="dark-input" placeholder="D-101" />
+                  </div>
+                  <div class="sm:col-span-4">
+                    <label class="block text-[11px] text-[#bba78d] mb-0.5">સિલિકોન પ્રકાર</label>
+                    <select data-field="siliconType" class="dark-input">
+                      ${['ટ્રાન્સપરન્ટ સિલિકોન', 'રેડ સિલિકોન', 'બ્લુ સિલિકોન', 'વ્હાઇટ / RTB', 'કસ્ટમ'].map(opt =>
+                        `<option value="${opt}" ${row.siliconType === opt ? 'selected' : ''}>${opt}</option>`
+                      ).join('')}
+                    </select>
+                  </div>
+                  <div class="sm:col-span-4">
+                    <label class="block text-[11px] text-[#d4af37] font-semibold mb-0.5">નંગ (Pieces)</label>
+                    <input type="number" min="0" step="any" data-field="qty" value="${row.qty}" class="dark-input" />
+                  </div>
+                  <div class="sm:col-span-4">
+                    <label class="block text-[11px] text-[#d4af37] font-semibold mb-0.5">ભાવ / નંગ (₹)</label>
+                    <input type="number" min="0" step="any" data-field="rate" value="${row.rate}" class="dark-input" />
+                  </div>
+                  <div class="sm:col-span-4 flex flex-col justify-end">
+                    <div class="text-[11px] text-[#bba78d]">રકમ</div>
+                    <div class="row-amt text-sm font-extrabold text-[#f3dc8a] py-2 px-2.5 rounded-lg bg-[#241b17] border border-[#d4af37]/30">${formatINR(amt)}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          if (t.schema === 'casting') {
+            return `
+              <div class="rounded-xl bg-[#140f0c] gold-border p-3 space-y-2.5" data-row-id="${row.id}">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#d4af37]">રબર ડાઈ / કાસ્ટિંગ #${idx + 1}</span>
+                  ${delBtn}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <div class="sm:col-span-7">
+                    <label class="block text-[11px] text-[#bba78d] mb-0.5">વસ્તુ / ડિઝાઇનનું નામ</label>
+                    <input type="text" data-field="name" value="${escapeHtml(row.name)}" class="dark-input" placeholder="ઉદા. બ્રાસ હરમ સેટ" />
+                  </div>
+                  <div class="sm:col-span-5">
+                    <label class="block text-[11px] text-[#bba78d] mb-0.5">મેટલ / કામ</label>
+                    <select data-field="metal" class="dark-input">
+                      ${['સિલ્વર', 'જર્મન સિલ્વર', 'બ્રાસ', 'રબર ડાઈ', 'કોપર / અન્ય'].map(opt =>
+                        `<option value="${opt}" ${row.metal === opt ? 'selected' : ''}>${opt}</option>`
+                      ).join('')}
+                    </select>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block text-[11px] text-[#d4af37] font-semibold mb-0.5">વજન (ગ્રામ)</label>
+                    <input type="number" min="0" step="any" data-field="weight" value="${row.weight}" class="dark-input" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block text-[11px] text-[#d4af37] font-semibold mb-0.5">ભાવ / ગ્રામ (₹)</label>
+                    <input type="number" min="0" step="any" data-field="rate" value="${row.rate}" class="dark-input" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block text-[11px] text-[#bba78d] mb-0.5">વધારાનો ચાર્જ (₹)</label>
+                    <input type="number" min="0" step="any" data-field="extra" value="${row.extra}" class="dark-input" />
+                  </div>
+                  <div class="sm:col-span-3 flex flex-col justify-end">
+                    <div class="text-[11px] text-[#bba78d]">રકમ</div>
+                    <div class="row-amt text-sm font-extrabold text-[#f3dc8a] py-2 px-2 rounded-lg bg-[#241b17] border border-[#d4af37]/30">${formatINR(amt)}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          if (t.schema === 'finishing') {
+            return `
+              <div class="rounded-xl bg-[#140f0c] gold-border p-3 space-y-2.5" data-row-id="${row.id}">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#d4af37]">ફુલ ફિનિશિંગ આઈટમ #${idx + 1}</span>
+                  ${delBtn}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <div class="sm:col-span-7">
+                    <label class="block text-[11px] text-[#bba78d] mb-0.5">ફાઈનલ પીસનું નામ</label>
+                    <input type="text" data-field="name" value="${escapeHtml(row.name)}" class="dark-input" placeholder="ઉદા. બ્રાઈડલ નેકલેસ સેટ" />
+                  </div>
+                  <div class="sm:col-span-5">
+                    <label class="block text-[11px] text-[#bba78d] mb-0.5">ફિનિશ / પોલિશ</label>
+                    <input type="text" data-field="finish" value="${escapeHtml(row.finish)}" class="dark-input" placeholder="ગોલ્ડ / એન્ટિક / મેટ" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block text-[11px] text-[#bba78d] mb-0.5">યુનિટ</label>
+                    <select data-field="unit" class="dark-input">
+                      ${['નંગ', 'ગ્રામ', 'જોડી', 'સેટ'].map(opt =>
+                        `<option value="${opt}" ${row.unit === opt ? 'selected' : ''}>${opt}</option>`
+                      ).join('')}
+                    </select>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block text-[11px] text-[#d4af37] font-semibold mb-0.5">જથ્થો</label>
+                    <input type="number" min="0" step="any" data-field="qty" value="${row.qty}" class="dark-input" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block text-[11px] text-[#d4af37] font-semibold mb-0.5">ભાવ (₹)</label>
+                    <input type="number" min="0" step="any" data-field="rate" value="${row.rate}" class="dark-input" />
+                  </div>
+                  <div class="sm:col-span-3 flex flex-col justify-end">
+                    <div class="text-[11px] text-[#bba78d]">રકમ</div>
+                    <div class="row-amt text-sm font-extrabold text-[#f3dc8a] py-2 px-2 rounded-lg bg-[#241b17] border border-[#d4af37]/30">${formatINR(amt)}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          // Murti schema
+          return `
+            <div class="rounded-xl bg-[#140f0c] gold-border p-3 space-y-2.5" data-row-id="${row.id}">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#d4af37]">મૂર્તિ આઈટમ #${idx + 1}</span>
+                ${delBtn}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <div class="sm:col-span-5">
+                  <label class="block text-[11px] text-[#bba78d] mb-0.5">મૂર્તિનું નામ / દેવતા</label>
+                  <input type="text" data-field="name" value="${escapeHtml(row.name)}" class="dark-input" placeholder="ઉદા. શ્રી ગણેશજી / માતાજી" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block text-[11px] text-[#bba78d] mb-0.5">સાઈઝ</label>
+                  <input type="text" data-field="size" value="${escapeHtml(row.size)}" class="dark-input" placeholder="5 ઈંચ" />
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="block text-[11px] text-[#bba78d] mb-0.5">મેટલ / મટીરીયલ</label>
+                  <select data-field="metal" class="dark-input">
+                    ${['બ્રાસ', 'જર્મન સિલ્વર', 'સિલ્વર', 'પંચધાતુ', 'અન્ય'].map(opt =>
+                      `<option value="${opt}" ${row.metal === opt ? 'selected' : ''}>${opt}</option>`
+                    ).join('')}
+                  </select>
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block text-[11px] text-[#bba78d] mb-0.5">હિસાબ પ્રકાર</label>
+                  <select data-field="unit" class="dark-input">
+                    ${['નંગ', 'ગ્રામ', 'જોડી', 'સેટ'].map(opt =>
+                      `<option value="${opt}" ${row.unit === opt ? 'selected' : ''}>${opt}</option>`
+                    ).join('')}
+                  </select>
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block text-[11px] text-[#d4af37] font-semibold mb-0.5">નંગ / વજન</label>
+                  <input type="number" min="0" step="any" data-field="qty" value="${row.qty}" class="dark-input" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block text-[11px] text-[#d4af37] font-semibold mb-0.5">ભાવ (₹)</label>
+                  <input type="number" min="0" step="any" data-field="rate" value="${row.rate}" class="dark-input" />
+                </div>
+                <div class="sm:col-span-3 flex flex-col justify-end">
+                  <div class="text-[11px] text-[#bba78d]">રકમ</div>
+                  <div class="row-amt text-sm font-extrabold text-[#f3dc8a] py-2 px-2 rounded-lg bg-[#241b17] border border-[#d4af37]/30">${formatINR(amt)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Bind row events
+        container.querySelectorAll('[data-row-id]').forEach(card => {
+          const rid = card.getAttribute('data-row-id');
+          card.querySelectorAll('[data-field]').forEach(inp => {
+            const evt = inp.tagName === 'SELECT' ? 'change' : 'input';
+            inp.addEventListener(evt, () => {
+              const row = items.find(r => r.id === rid);
+              if (!row) return;
+              const field = inp.getAttribute('data-field');
+              row[field] = inp.type === 'number' ? (inp.value === '' ? '' : Number(inp.value)) : inp.value;
+              const amtEl = card.querySelector('.row-amt');
+              if (amtEl) amtEl.textContent = formatINR(calcRowAmount(row, t.schema));
+              updatePreview();
+            });
+          });
+        });
+
+        container.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rid = btn.getAttribute('data-del');
+            items = items.filter(r => r.id !== rid);
+            if (!items.length) items = [makeDefaultRow(t.schema)];
+            renderDynamicForm();
+            updatePreview();
+          });
+        });
+      }
+
+      function computeTotals() {
+        const t = getActiveType();
+        const subtotal = items.reduce((acc, row) => acc + calcRowAmount(row, t.schema), 0);
+        const discount = Math.max(0, Number(document.getElementById('inp-discount').value) || 0);
+        const gstPct = Math.max(0, Number(document.getElementById('inp-gst').value) || 0);
+        const taxable = Math.max(0, subtotal - discount);
+        const gstAmt = (taxable * gstPct) / 100;
+        const grand = taxable + gstAmt;
+        const paid = Math.max(0, Number(document.getElementById('inp-paid').value) || 0);
+        const balance = grand - paid;
+        return { subtotal, discount, gstPct, gstAmt, grand, paid, balance };
+      }
+
+      function updatePreview() {
+        const t = getActiveType();
+        const accent = t.accent || '#4a121b';
+        document.getElementById('inv-header').style.background = `linear-gradient(135deg, #1b1310 0%, ${accent} 62%, #1d1511 100%)`;
+        document.getElementById('inv-type-badge').textContent = t.name;
+        document.getElementById('inv-rate-mode').textContent = t.badge || t.subtitle || '';
+
+        const billNo = document.getElementById('inp-bill-no').value.trim() || 'SSS-2026-001';
+        const billDate = formatDisplayDate(document.getElementById('inp-bill-date').value);
+        const custName = document.getElementById('inp-cust-name').value.trim() || 'રોકડ ગ્રાહક';
+        const custPhone = document.getElementById('inp-cust-phone').value.trim();
+        const custCity = document.getElementById('inp-cust-city').value.trim();
+        const payMode = document.getElementById('inp-pay-mode').value;
+        const note = document.getElementById('inp-note').value.trim();
+
+        document.getElementById('inv-bill-no').textContent = billNo;
+        document.getElementById('inv-bill-date').textContent = billDate;
+        document.getElementById('inv-cust-name').textContent = custName;
+        document.getElementById('inv-cust-phone').textContent = custPhone ? `📞 ${custPhone}` : '';
+        document.getElementById('inv-cust-city').textContent = custCity ? `📍 ${custCity}` : '';
+        document.getElementById('inv-pay-mode').textContent = payMode;
+        document.getElementById('inv-note-box').textContent = note ? `નોંધ: ${note}` : '';
+
+        const thead = document.getElementById('inv-table-head');
+        const tbody = document.getElementById('inv-table-body');
+        const unitTotalsBox = document.getElementById('inv-unit-totals');
+
+        if (t.schema === 'silicon') {
+          thead.innerHTML = `
+            <tr style="background:#efe6d0; color:#2b1e16;">
+              <th class="ctr" style="width:36px;">#</th>
+              <th>ડાઈ / ડિઝાઇન</th>
+              <th>કોડ</th>
+              <th class="ctr">નંગ</th>
+              <th class="num">ભાવ/નંગ</th>
+              <th class="num">રકમ</th>
+            </tr>
+          `;
+          let totalPcs = 0;
+          tbody.innerHTML = items.map((r, i) => {
+            const q = Number(r.qty) || 0;
+            totalPcs += q;
+            return `
+              <tr>
+                <td class="ctr text-[#7a6345]">${i + 1}</td>
+                <td>
+                  <div class="font-bold text-[#231915]">${escapeHtml(r.name || 'સિલિકોન ડાઈ')}</div>
+                  <div class="text-[11px] text-[#7a6345]">${escapeHtml(r.siliconType || '')}</div>
+                </td>
+                <td class="text-[#5c4836]">${escapeHtml(r.code || '-')}</td>
+                <td class="ctr font-bold">${q} નંગ</td>
+                <td class="num">${formatINR(r.rate)}</td>
+                <td class="num font-bold text-[#231915]">${formatINR(calcRowAmount(r, 'silicon'))}</td>
+              </tr>
+            `;
+          }).join('');
+          unitTotalsBox.textContent = `કુલ સિલિકોન ડાઈ: ${totalPcs} નંગ`;
+        } else if (t.schema === 'casting') {
+          thead.innerHTML = `
+            <tr style="background:#efe6d0; color:#2b1e16;">
+              <th class="ctr" style="width:36px;">#</th>
+              <th>વસ્તુ / ડિઝાઇન</th>
+              <th>મેટલ</th>
+              <th class="num">વજન (ગ્રામ)</th>
+              <th class="num">ભાવ/ગ્રામ</th>
+              <th class="num">રકમ</th>
+            </tr>
+          `;
+          let totalWt = 0;
+          tbody.innerHTML = items.map((r, i) => {
+            const wt = Number(r.weight) || 0;
+            totalWt += wt;
+            const extraNote = (Number(r.extra) || 0) > 0 ? `<div class="text-[10.5px] text-[#8b2635]">+ વધારાનો ચાર્જ: ${formatINR(r.extra)}</div>` : '';
+            return `
+              <tr>
+                <td class="ctr text-[#7a6345]">${i + 1}</td>
+                <td>
+                  <div class="font-bold text-[#231915]">${escapeHtml(r.name || 'કાસ્ટિંગ / રબર ડાઈ')}</div>
+                  ${extraNote}
+                </td>
+                <td class="text-[#5c4836] font-medium">${escapeHtml(r.metal || '-')}</td>
+                <td class="num font-bold">${wt.toFixed(2)} ગ્રામ</td>
+                <td class="num">${formatINR(r.rate)}</td>
+                <td class="num font-bold text-[#231915]">${formatINR(calcRowAmount(r, 'casting'))}</td>
+              </tr>
+            `;
+          }).join('');
+          unitTotalsBox.textContent = `કુલ વજન: ${totalWt.toFixed(2)} ગ્રામ`;
+        } else if (t.schema === 'finishing') {
+          thead.innerHTML = `
+            <tr style="background:#efe6d0; color:#2b1e16;">
+              <th class="ctr" style="width:36px;">#</th>
+              <th>આઈટમનું નામ</th>
+              <th>ફિનિશ</th>
+              <th class="ctr">જથ્થો</th>
+              <th class="num">ભાવ</th>
+              <th class="num">રકમ</th>
+            </tr>
+          `;
+          tbody.innerHTML = items.map((r, i) => `
+            <tr>
+              <td class="ctr text-[#7a6345]">${i + 1}</td>
+              <td class="font-bold text-[#231915]">${escapeHtml(r.name || 'ફાઈનલ પીસ')}</td>
+              <td class="text-[#5c4836]">${escapeHtml(r.finish || '-')}</td>
+              <td class="ctr font-bold">${Number(r.qty) || 0} ${escapeHtml(r.unit || 'નંગ')}</td>
+              <td class="num">${formatINR(r.rate)}</td>
+              <td class="num font-bold text-[#231915]">${formatINR(calcRowAmount(r, 'finishing'))}</td>
+            </tr>
+          `).join('');
+          unitTotalsBox.textContent = `કુલ આઈટમ: ${items.length}`;
+        } else {
+          thead.innerHTML = `
+            <tr style="background:#efe6d0; color:#2b1e16;">
+              <th class="ctr" style="width:36px;">#</th>
+              <th>મૂર્તિનું નામ</th>
+              <th>સાઈઝ / મેટલ</th>
+              <th class="ctr">જથ્થો</th>
+              <th class="num">ભાવ</th>
+              <th class="num">રકમ</th>
+            </tr>
+          `;
+          tbody.innerHTML = items.map((r, i) => `
+            <tr>
+              <td class="ctr text-[#7a6345]">${i + 1}</td>
+              <td class="font-bold text-[#231915]">${escapeHtml(r.name || 'મૂર્તિ')}</td>
+              <td class="text-[#5c4836]">${escapeHtml(r.size || '-')} · ${escapeHtml(r.metal || '')}</td>
+              <td class="ctr font-bold">${Number(r.qty) || 0} ${escapeHtml(r.unit || 'નંગ')}</td>
+              <td class="num">${formatINR(r.rate)}</td>
+              <td class="num font-bold text-[#231915]">${formatINR(calcRowAmount(r, 'murti'))}</td>
+            </tr>
+          `).join('');
+          unitTotalsBox.textContent = `કુલ મૂર્તિ એન્ટ્રી: ${items.length}`;
+        }
+
+        const totals = computeTotals();
+        document.getElementById('sum-subtotal').textContent = formatINR(totals.subtotal);
+        document.getElementById('sum-grand').textContent = formatINR(totals.grand);
+        document.getElementById('sum-balance').textContent = formatINR(totals.balance);
+
+        document.getElementById('inv-subtotal').textContent = formatINR(totals.subtotal);
+        const discRow = document.getElementById('inv-discount-row');
+        if (totals.discount > 0) {
+          discRow.classList.remove('hidden');
+          document.getElementById('inv-discount').textContent = '-' + formatINR(totals.discount);
+        } else discRow.classList.add('hidden');
+
+        const gstRow = document.getElementById('inv-gst-row');
+        if (totals.gstPct > 0) {
+          gstRow.classList.remove('hidden');
+          document.getElementById('inv-gst-label').textContent = `GST (${totals.gstPct}%):`;
+          document.getElementById('inv-gst').textContent = formatINR(totals.gstAmt);
+        } else gstRow.classList.add('hidden');
+
+        document.getElementById('inv-grand').textContent = formatINR(totals.grand);
+        document.getElementById('inv-paid').textContent = formatINR(totals.paid);
+        document.getElementById('inv-balance').textContent = formatINR(totals.balance);
+      }
+
+      async function downloadJPG() {
+        const paper = document.getElementById('invoice-paper');
+        const btn = document.getElementById('btn-download-jpg');
+        if (typeof html2canvas === 'undefined') {
+          showToast('ઇન્ટરનેટ ચાલુ નથી, PDF/પ્રિન્ટ બટન વાપરો.');
+          return;
+        }
+        const origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳</span> <span>JPG બિલ બની રહ્યું છે...</span>';
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+          const canvas = await html2canvas(paper, {
+            scale: 2.5,
+            backgroundColor: '#fffdf7',
+            useCORS: true,
+            logging: false
+          });
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+          const billNo = (document.getElementById('inp-bill-no').value.trim() || 'SSS-BILL').replace(/[^a-zA-Z0-9_-]/g, '_');
+          const cust = (document.getElementById('inp-cust-name').value.trim() || 'Customer').replace(/\s+/g, '_').slice(0, 24);
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = `${billNo}_${cust}.jpg`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('JPG બિલ સફળતાપૂર્વક ડાઉનલોડ થઈ ગયું!');
+        } catch (err) {
+          showToast('JPG બનાવવામાં ભૂલ આવી. ફરી પ્રયાસ કરો.');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
+
+      function buildBillSummaryText() {
+        const t = getActiveType();
+        const totals = computeTotals();
+        const billNo = document.getElementById('inp-bill-no').value.trim();
+        const date = formatDisplayDate(document.getElementById('inp-bill-date').value);
+        const cust = document.getElementById('inp-cust-name').value.trim() || 'ગ્રાહક';
+        const lines = [
+          `*${biz.nameGu}*`,
+          `(${t.name})`,
+          `બિલ નં.: ${billNo} | તારીખ: ${date}`,
+          `ગ્રાહક: ${cust}`,
+          `----------------`
+        ];
+        items.forEach((r, i) => {
+          const amt = formatINR(calcRowAmount(r, t.schema));
+          if (t.schema === 'silicon') {
+            lines.push(`${i + 1}. ${r.name || 'સિલિકોન ડાઈ'} — ${r.qty} નંગ × ₹${r.rate} = ${amt}`);
+          } else if (t.schema === 'casting') {
+            lines.push(`${i + 1}. ${r.name || 'કાસ્ટિંગ'} (${r.metal}) — ${r.weight} ગ્રામ × ₹${r.rate} = ${amt}`);
+          } else if (t.schema === 'finishing') {
+            lines.push(`${i + 1}. ${r.name || 'ફાઈનલ પીસ'} — ${r.qty} ${r.unit} × ₹${r.rate} = ${amt}`);
+          } else {
+            lines.push(`${i + 1}. ${r.name || 'મૂર્તિ'} (${r.size} ${r.metal}) — ${r.qty} ${r.unit} × ₹${r.rate} = ${amt}`);
+          }
+        });
+        lines.push(`----------------`);
+        lines.push(`કુલ રકમ: ${formatINR(totals.grand)}`);
+        lines.push(`જમા: ${formatINR(totals.paid)}`);
+        lines.push(`*બાકી રકમ: ${formatINR(totals.balance)}*`);
+        lines.push(`સંપર્ક: ${biz.phone}`);
+        return lines.join('\n');
+      }
+
+      function saveCurrentBill() {
+        const t = getActiveType();
+        const totals = computeTotals();
+        const record = {
+          id: 'bill_' + Date.now(),
+          typeId: t.id,
+          typeName: t.name,
+          billNo: document.getElementById('inp-bill-no').value.trim() || genBillNo(),
+          billDate: document.getElementById('inp-bill-date').value || getTodayISO(),
+          custName: document.getElementById('inp-cust-name').value.trim() || 'રોકડ ગ્રાહક',
+          custPhone: document.getElementById('inp-cust-phone').value.trim(),
+          custCity: document.getElementById('inp-cust-city').value.trim(),
+          payMode: document.getElementById('inp-pay-mode').value,
+          note: document.getElementById('inp-note').value.trim(),
+          discount: Number(document.getElementById('inp-discount').value) || 0,
+          gst: Number(document.getElementById('inp-gst').value) || 0,
+          paid: Number(document.getElementById('inp-paid').value) || 0,
+          items: JSON.parse(JSON.stringify(items)),
+          grand: totals.grand,
+          balance: totals.balance
+        };
+        const existingIdx = history.findIndex(b => b.billNo === record.billNo);
+        if (existingIdx >= 0) history[existingIdx] = record;
+        else {
+          history.unshift(record);
+          billCounter += 1;
+          safeWrite(STORAGE_KEYS.counter, billCounter);
+        }
+        safeWrite(STORAGE_KEYS.history, history);
+        document.getElementById('history-count').textContent = history.length;
+        showToast(`બિલ ${record.billNo} સેવ થઈ ગયું!`);
+      }
+
+      function renderOptionsModal() {
+        const list = document.getElementById('options-editor-list');
+        list.innerHTML = billTypes.map(t => {
+          const canDel = billTypes.length > 1;
+          return `
+            <div class="rounded-xl bg-[#140f0c] gold-border p-3 space-y-2" data-opt-id="${escapeHtml(t.id)}">
+              <div class="grid grid-cols-12 gap-2 items-center">
+                <input type="text" data-opt-field="icon" value="${escapeHtml(t.icon || '🧾')}" class="dark-input col-span-2 text-center" />
+                <input type="text" data-opt-field="name" value="${escapeHtml(t.name)}" class="dark-input col-span-6" placeholder="ઓપ્શનનું નામ" />
+                <input type="color" data-opt-field="accent" value="${escapeHtml(t.accent || '#4a121b')}" class="dark-input col-span-2 h-9 p-0.5 cursor-pointer" />
+                <div class="col-span-2 text-right">
+                  ${canDel ? `<button type="button" data-opt-del="${escapeHtml(t.id)}" class="text-xs px-2 py-1.5 rounded bg-[#3d1c22] text-[#ffc4c4] hover:bg-[#57242d]">હટાવો</button>` : ''}
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input type="text" data-opt-field="subtitle" value="${escapeHtml(t.subtitle || '')}" class="dark-input text-xs" placeholder="ટૂંકી વિગત" />
+                <select data-opt-field="schema" class="dark-input text-xs">
+                  <option value="silicon" ${t.schema === 'silicon' ? 'selected' : ''}>ફોર્મ: સિલિકોન ડાઈ (નંગ પ્રમાણે)</option>
+                  <option value="casting" ${t.schema === 'casting' ? 'selected' : ''}>ફોર્મ: રબર ડાઈ / કાસ્ટિંગ (ગ્રામ પ્રમાણે)</option>
+                  <option value="finishing" ${t.schema === 'finishing' ? 'selected' : ''}>ફોર્મ: ફુલ ફિનિશિંગ (મિશ્ર યુનિટ)</option>
+                  <option value="murti" ${t.schema === 'murti' ? 'selected' : ''}>ફોર્મ: મૂર્તિ (સાઈઝ + મેટલ)</option>
+                </select>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-opt-id]').forEach(card => {
+          const id = card.getAttribute('data-opt-id');
+          card.querySelectorAll('[data-opt-field]').forEach(el => {
+            const evt = (el.tagName === 'SELECT' || el.type === 'color') ? 'change' : 'input';
+            el.addEventListener(evt, () => {
+              const target = billTypes.find(t => t.id === id);
+              if (!target) return;
+              target[el.getAttribute('data-opt-field')] = el.value;
+              if (el.getAttribute('data-opt-field') === 'schema') {
+                const badgeMap = {
+                  silicon: 'નંગ પ્રમાણે ભાવ',
+                  casting: 'ગ્રામ પ્રમાણે ભાવ',
+                  finishing: 'ફુલ ફિનિશિંગ',
+                  murti: 'મૂર્તિ સ્પેશિયલ'
+                };
+                target.badge = badgeMap[el.value] || '';
+                if (activeTypeId === id) {
+                  items = [makeDefaultRow(target.schema)];
+                  renderDynamicForm();
+                }
+              }
+              safeWrite(STORAGE_KEYS.types, billTypes);
+              renderBillTypes();
+              updatePreview();
+            });
+          });
+        });
+
+        list.querySelectorAll('[data-opt-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-opt-del');
+            billTypes = billTypes.filter(t => t.id !== id);
+            if (!billTypes.some(t => t.id === activeTypeId)) {
+              activeTypeId = billTypes[0].id;
+              items = [makeSampleRow(getActiveType().schema)];
+            }
+            safeWrite(STORAGE_KEYS.types, billTypes);
+            renderOptionsModal();
+            renderBillTypes();
+            renderDynamicForm();
+            updatePreview();
+          });
+        });
+      }
+
+      function renderHistoryModal() {
+        const list = document.getElementById('history-list');
+        if (!history.length) {
+          list.innerHTML = `<div class="text-center py-8 text-sm text-[#bba78d]">હજુ સુધી કોઈ બિલ સેવ કરેલું નથી.</div>`;
+          return;
+        }
+        list.innerHTML = history.map(b => `
+          <div class="rounded-xl bg-[#140f0c] gold-border p-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold text-[#f3dc8a]">${escapeHtml(b.billNo)} · ${escapeHtml(b.custName)}</div>
+              <div class="text-xs text-[#bba78d]">${escapeHtml(b.typeName)} | ${formatDisplayDate(b.billDate)} | કુલ: ${formatINR(b.grand)} | બાકી: <span class="text-[#ffcfcf]">${formatINR(b.balance)}</span></div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-load-bill="${b.id}" class="text-xs px-3 py-1.5 rounded-lg gold-btn">ખોલો</button>
+              <button type="button" data-del-bill="${b.id}" class="text-xs px-2.5 py-1.5 rounded-lg bg-[#3d1c22] text-[#ffc4c4]">હટાવો</button>
+            </div>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('[data-load-bill]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const b = history.find(x => x.id === btn.getAttribute('data-load-bill'));
+            if (!b) return;
+            if (billTypes.some(t => t.id === b.typeId)) activeTypeId = b.typeId;
+            document.getElementById('inp-bill-no').value = b.billNo;
+            document.getElementById('inp-bill-date').value = b.billDate;
+            document.getElementById('inp-cust-name').value = b.custName;
+            document.getElementById('inp-cust-phone').value = b.custPhone || '';
+            document.getElementById('inp-cust-city').value = b.custCity || '';
+            document.getElementById('inp-pay-mode').value = b.payMode || 'રોકડ (Cash)';
+            document.getElementById('inp-note').value = b.note || '';
+            document.getElementById('inp-discount').value = b.discount || 0;
+            document.getElementById('inp-gst').value = b.gst || 0;
+            document.getElementById('inp-paid').value = b.paid || 0;
+            items = JSON.parse(JSON.stringify(b.items || []));
+            if (!items.length) items = [makeDefaultRow(getActiveType().schema)];
+            renderBillTypes();
+            renderDynamicForm();
+            updatePreview();
+            closeModal('history-modal');
+            showToast(`બિલ ${b.billNo} લોડ થઈ ગયું`);
+          });
+        });
+
+        list.querySelectorAll('[data-del-bill]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-bill');
+            history = history.filter(x => x.id !== id);
+            safeWrite(STORAGE_KEYS.history, history);
+            document.getElementById('history-count').textContent = history.length;
+            renderHistoryModal();
+          });
+        });
+      }
+
+      function openModal(id) {
+        const m = document.getElementById(id);
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      function closeModal(id) {
+        const m = document.getElementById(id);
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      // Wire static listeners
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+      });
+
+      ['inp-bill-no', 'inp-bill-date', 'inp-cust-name', 'inp-cust-phone', 'inp-cust-city',
+       'inp-discount', 'inp-gst', 'inp-paid', 'inp-pay-mode', 'inp-note'].forEach(id => {
+        const el = document.getElementById(id);
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, updatePreview);
+      });
+
+      document.getElementById('btn-add-row').addEventListener('click', () => {
+        items.push(makeDefaultRow(getActiveType().schema));
+        renderDynamicForm();
+        updatePreview();
+      });
+
+      document.getElementById('btn-new-bill').addEventListener('click', () => {
+        document.getElementById('inp-bill-no').value = genBillNo();
+        document.getElementById('inp-bill-date').value = getTodayISO();
+        document.getElementById('inp-cust-name').value = '';
+        document.getElementById('inp-cust-phone').value = '';
+        document.getElementById('inp-cust-city').value = '';
+        document.getElementById('inp-discount').value = 0;
+        document.getElementById('inp-gst').value = 0;
+        document.getElementById('inp-paid').value = 0;
+        document.getElementById('inp-note').value = '';
+        items = [makeDefaultRow(getActiveType().schema)];
+        renderDynamicForm();
+        updatePreview();
+        showToast('નવું બિલ તૈયાર છે');
+      });
+
+      document.getElementById('btn-download-jpg').addEventListener('click', downloadJPG);
+      document.getElementById('btn-save-bill').addEventListener('click', saveCurrentBill);
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+      document.getElementById('btn-whatsapp').addEventListener('click', () => {
+        const rawPhone = document.getElementById('inp-cust-phone').value.replace(/\D/g, '');
+        const text = encodeURIComponent(buildBillSummaryText());
+        const phone = rawPhone.length === 10 ? '91' + rawPhone : rawPhone;
+        const url = phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('btn-copy-summary').addEventListener('click', () => {
+        const txt = buildBillSummaryText();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('બિલની વિગત કોપી થઈ ગઈ!')).catch(() => fallbackCopy(txt));
+        } else fallbackCopy(txt);
+      });
+
+      function fallbackCopy(txt) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('બિલની વિગત કોપી થઈ ગઈ!');
+      }
+
+      document.getElementById('btn-open-options').addEventListener('click', () => {
+        renderOptionsModal();
+        openModal('options-modal');
+      });
+      document.getElementById('btn-quick-add-type').addEventListener('click', () => {
+        renderOptionsModal();
+        openModal('options-modal');
+        setTimeout(() => document.getElementById('new-opt-name').focus(), 100);
+      });
+
+      document.getElementById('btn-create-option').addEventListener('click', () => {
+        const name = document.getElementById('new-opt-name').value.trim();
+        if (!name) {
+          showToast('પહેલા નવા ઓપ્શનનું નામ લખો');
+          return;
+        }
+        const schema = document.getElementById('new-opt-mode').value;
+        const icon = document.getElementById('new-opt-icon').value.trim() || '🧾';
+        const accent = document.getElementById('new-opt-color').value || '#4a121b';
+        const subtitleMap = {
+          silicon: 'ભાવ: નંગ પ્રમાણે (Per Piece)',
+          casting: 'ભાવ: ગ્રામ પ્રમાણે (Per Gram)',
+          finishing: 'ફુલ ફિનિશિંગ / મિશ્ર યુનિટ',
+          murti: 'સાઈઝ · મેટલ · વજન / નંગ'
+        };
+        const newType = {
+          id: 'custom_' + Date.now(),
+          name,
+          subtitle: subtitleMap[schema] || '',
+          badge: name,
+          icon,
+          schema,
+          accent
+        };
+        billTypes.push(newType);
+        activeTypeId = newType.id;
+        items = [makeDefaultRow(schema)];
+        safeWrite(STORAGE_KEYS.types, billTypes);
+        document.getElementById('new-opt-name').value = '';
+        renderOptionsModal();
+        renderBillTypes();
+        renderDynamicForm();
+        updatePreview();
+        showToast(`"${name}" ઓપ્શન ઉમેરાઈ ગયું!`);
+      });
+
+      document.getElementById('btn-reset-options').addEventListener('click', () => {
+        billTypes = JSON.parse(JSON.stringify(DEFAULT_TYPES));
+        activeTypeId = billTypes[0].id;
+        items = [makeSampleRow(getActiveType().schema)];
+        safeWrite(STORAGE_KEYS.types, billTypes);
+        renderOptionsModal();
+        renderBillTypes();
+        renderDynamicForm();
+        updatePreview();
+        showToast('ડિફોલ્ટ 4 ઓપ્શન રીસેટ થઈ ગયા');
+      });
+
+      document.getElementById('btn-open-business').addEventListener('click', () => {
+        document.getElementById('biz-name-gu').value = biz.nameGu;
+        document.getElementById('biz-name-en').value = biz.nameEn;
+        document.getElementById('biz-monogram').value = biz.monogram;
+        document.getElementById('biz-phone').value = biz.phone;
+        document.getElementById('biz-owners').value = biz.owners;
+        document.getElementById('biz-email').value = biz.email;
+        document.getElementById('biz-address').value = biz.address;
+        document.getElementById('biz-terms').value = biz.terms;
+        openModal('business-modal');
+      });
+
+      document.getElementById('btn-save-business').addEventListener('click', () => {
+        biz = {
+          nameGu: document.getElementById('biz-name-gu').value.trim() || DEFAULT_BIZ.nameGu,
+          nameEn: document.getElementById('biz-name-en').value.trim() || DEFAULT_BIZ.nameEn,
+          monogram: document.getElementById('biz-monogram').value.trim() || 'SSS',
+          phone: document.getElementById('biz-phone').value.trim() || DEFAULT_BIZ.phone,
+          owners: document.getElementById('biz-owners').value.trim() || DEFAULT_BIZ.owners,
+          email: document.getElementById('biz-email').value.trim(),
+          address: document.getElementById('biz-address').value.trim() || DEFAULT_BIZ.address,
+          terms: document.getElementById('biz-terms').value.trim() || DEFAULT_BIZ.terms
+        };
+        safeWrite(STORAGE_KEYS.biz, biz);
+        renderBusinessHeader();
+        closeModal('business-modal');
+        showToast('દુકાનની વિગત સેવ થઈ ગઈ!');
+      });
+
+      document.getElementById('btn-open-history').addEventListener('click', () => {
+        renderHistoryModal();
+        openModal('history-modal');
+      });
+
+      // INIT
+      document.getElementById('inp-bill-no').value = genBillNo();
+      document.getElementById('inp-bill-date').value = getTodayISO();
+      items = [makeSampleRow(getActiveType().schema)];
+      renderBusinessHeader();
+      renderBillTypes();
+      renderDynamicForm();
+      updatePreview();
+    })();
+  </script>
+</body>
+</html>
